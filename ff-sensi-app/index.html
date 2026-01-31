@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>FF Sensibilidade</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FF Sensibilidade">
+
+<style>
+body{
+  background:#0f172a;color:#e5e7eb;font-family:Arial, sans-serif;
+  display:flex;justify-content:center;align-items:center;height:100vh;
+}
+.painel{
+  background:#1e293b;padding:22px;border-radius:12px;width:360px;
+  box-shadow:0 0 25px rgba(0,0,0,.6);
+}
+h2{text-align:center}
+select,button{width:100%;padding:8px;margin-top:8px;border-radius:6px;border:none}
+button{background:#38bdf8;font-weight:bold;cursor:pointer}
+.resultado{margin-top:12px;background:#020617;padding:10px;border-radius:6px;font-size:14px}
+small{color:#94a3b8}
+</style>
+</head>
+
+<body>
+<div class="painel">
+<h2>🎯 FF Sensibilidade</h2>
+
+<label>Sistema:</label>
+<select id="sistema" onchange="atualizarModelos()">
+  <option value="android">Android</option>
+  <option value="iphone">iPhone</option>
+</select>
+
+<label>Modelo:</label>
+<select id="modelo"></select>
+
+<label>Estilo:</label>
+<select id="estilo">
+  <option value="rush">Rush</option>
+  <option value="equilibrado">Equilibrado</option>
+  <option value="preciso">Preciso</option>
+</select>
+
+<label>Controle de Recoil:</label>
+<select id="recoil">
+  <option value="baixo">Baixo</option>
+  <option value="medio">Médio</option>
+  <option value="alto">Alto</option>
+</select>
+
+<button onclick="gerar()">Gerar Configuração</button>
+<button onclick="abrirFF()">🔥 Abrir Free Fire</button>
+
+<div class="resultado" id="resultado">
+<small>Escolha as opções e gere sua sensibilidade.</small>
+</div>
+</div>
+
+<script>
+const modelos={
+ android:{
+  "Samsung A10/A20":110,"Samsung A30/A50":105,"Xiaomi Redmi 9":108,
+  "Xiaomi Note 10":102,"Motorola G8/G9":107
+ },
+ iphone:{
+  "iPhone 7 / 8":98,"iPhone X":95,"iPhone XR / 11":93,"iPhone 12+":90
+ }
+};
+
+function atualizarModelos(){
+ const s=document.getElementById("sistema").value;
+ const m=document.getElementById("modelo"); m.innerHTML="";
+ for(let x in modelos[s]){
+  let o=document.createElement("option");
+  o.value=modelos[s][x]; o.textContent=x; m.appendChild(o);
+ }
+}
+atualizarModelos();
+
+function gerar(){
+ let base=parseInt(document.getElementById("modelo").value);
+ const estilo=document.getElementById("estilo").value;
+ const recoil=document.getElementById("recoil").value;
+
+ if(estilo==="rush") base+=5;
+ if(estilo==="preciso") base-=8;
+
+ let r=0,dica="";
+ if(recoil==="baixo"){r=-10;dica="Puxe pouco o dedo 🔽";}
+ if(recoil==="medio"){r=-5;dica="Puxe constante 🔽";}
+ if(recoil==="alto"){r=0;dica="Puxe rápido e solte 🔽⬆️";}
+
+ document.getElementById("resultado").innerHTML=`
+<b>✅ Configuração</b><br><br>
+Geral: ${base}<br>
+Red Dot: ${base-10+r}<br>
+Mira 2x: ${base-20+r}<br>
+Mira 4x: ${base-30+r}<br>
+AWM: ${base-40}<br>
+Olhadinha: ${base+5}<br><br>
+🎯 <b>Dica:</b> ${dica}
+`;
+}
+
+function abrirFF(){
+ const isAndroid=/Android/i.test(navigator.userAgent);
+ const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+ if(isAndroid){
+  window.location.href="intent://com.dts.freefireth#Intent;scheme=android-app;package=com.dts.freefireth;end";
+ }else if(isIOS){
+  alert("No iPhone não é possível abrir o Free Fire automaticamente.\nAbra o jogo manualmente.");
+ }else{
+  alert("Dispositivo não suportado.");
+ }
+}
+
+// Service Worker
+if("serviceWorker" in navigator){
+ navigator.serviceWorker.register("sw.js");
+}
+</script>
+</body>
+</html>
